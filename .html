@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bengaluru Home Price Estimator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-gradient: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f766e 100%);
+      --card-bg: rgba(255, 255, 255, 0.96);
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --primary: #0d9488;
+      --primary-hover: #0f766e;
+      --border: #cbd5e1;
+      --pill-bg: #f1f5f9;
+      --error-bg: #fef2f2;
+      --error-text: #b91c1c;
+      --success-bg: #f0fdfa;
+      --success-border: #99f6e4;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Inter", system-ui, -apple-system, sans-serif;
+      background: var(--bg-gradient);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      color: var(--text-main);
+    }
+
+    .container {
+      width: 100%;
+      max-width: 520px;
+      background: var(--card-bg);
+      border-radius: 20px;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.45);
+      padding: 32px;
+      backdrop-filter: blur(12px);
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+
+    .badge {
+      display: inline-block;
+      background: #ccfbf1;
+      color: #0f766e;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 12px;
+      border-radius: 999px;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .header h1 {
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: -0.4px;
+      margin-bottom: 6px;
+    }
+
+    .header p {
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: #334155;
+      margin-bottom: 8px;
+    }
+
+    input[type="number"],
+    select {
+      width: 100%;
+      padding: 12px 14px;
+      font-size: 15px;
+      font-family: inherit;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      background: #ffffff;
+      color: var(--text-main);
+      transition: border-color 0.2s, box-shadow 0.2s;
+      outline: none;
+    }
+
+    input[type="number"]:focus,
+    select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.16);
+    }
+
+    .pill-group {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+    }
+
+    .pill-group input[type="radio"] {
+      display: none;
+    }
+
+    .pill-group label {
+      margin: 0;
+      text-align: center;
+      padding: 10px 0;
+      background: var(--pill-bg);
+      border: 1.5px solid transparent;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      color: #475569;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      user-select: none;
+    }
+
+    .pill-group label:hover {
+      background: #e2e8f0;
+    }
+
+    .pill-group input[type="radio"]:checked + label {
+      background: #ccfbf1;
+      border-color: var(--primary);
+      color: #0f766e;
+    }
+
+    .btn-submit {
+      width: 100%;
+      padding: 14px;
+      margin-top: 6px;
+      background: var(--primary);
+      color: #ffffff;
+      border: none;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+    }
+
+    .btn-submit:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-submit:active {
+      transform: scale(0.99);
+    }
+
+    .btn-submit:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .result-box {
+      margin-top: 22px;
+      padding: 18px;
+      border-radius: 14px;
+      background: var(--success-bg);
+      border: 1.5px solid var(--success-border);
+      text-align: center;
+      display: none;
+    }
+
+    .result-box.visible {
+      display: block;
+      animation: fadeIn 0.25s ease-out;
+    }
+
+    .result-label {
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: #0f766e;
+      margin-bottom: 4px;
+    }
+
+    .result-value {
+      font-size: 30px;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .result-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .error-box {
+      margin-top: 16px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: var(--error-bg);
+      color: var(--error-text);
+      font-size: 13px;
+      font-weight: 500;
+      display: none;
+    }
+
+    .error-box.visible {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <span class="badge">ML Price Predictor</span>
+      <h1>Bengaluru Home Price</h1>
+      <p>Estimate property valuation using area, layout &amp; locality</p>
+    </div>
+
+    <form id="predictForm">
+      <div class="form-group">
+        <label for="total_sqft">Total Area (Sq. Ft.)</label>
+        <input
+          type="number"
+          id="total_sqft"
+          name="total_sqft"
+          placeholder="e.g. 1250"
+          min="100"
+          step="any"
+          value="1200"
+          required
+        />
+      </div>
+
+      <div class="form-group">
+        <label>Bedrooms (BHK)</label>
+        <div class="pill-group">
+          <input type="radio" id="bhk-1" name="bhk" value="1" />
+          <label for="bhk-1">1</label>
+
+          <input type="radio" id="bhk-2" name="bhk" value="2" checked />
+          <label for="bhk-2">2</label>
+
+          <input type="radio" id="bhk-3" name="bhk" value="3" />
+          <label for="bhk-3">3</label>
+
+          <input type="radio" id="bhk-4" name="bhk" value="4" />
+          <label for="bhk-4">4</label>
+
+          <input type="radio" id="bhk-5" name="bhk" value="5" />
+          <label for="bhk-5">5</label>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Bathrooms</label>
+        <div class="pill-group">
+          <input type="radio" id="bath-1" name="bath" value="1" />
+          <label for="bath-1">1</label>
+
+          <input type="radio" id="bath-2" name="bath" value="2" checked />
+          <label for="bath-2">2</label>
+
+          <input type="radio" id="bath-3" name="bath" value="3" />
+          <label for="bath-3">3</label>
+
+          <input type="radio" id="bath-4" name="bath" value="4" />
+          <label for="bath-4">4</label>
+
+          <input type="radio" id="bath-5" name="bath" value="5" />
+          <label for="bath-5">5</label>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="location">Location</label>
+        <select id="location" name="location" required>
+          <option value="" disabled selected>Loading locations...</option>
+        </select>
+      </div>
+
+      <button type="submit" class="btn-submit" id="submitBtn">Estimate Price</button>
+    </form>
+
+    <div class="error-box" id="errorBox"></div>
+
+    <div class="result-box" id="resultBox">
+      <div class="result-label">Estimated Valuation</div>
+      <div class="result-value" id="priceValue">₹ 0.00 Lakhs</div>
+      <div class="result-sub" id="priceSub"></div>
+    </div>
+  </div>
+
+  <script>
+    const locationSelect = document.getElementById("location");
+    const predictForm = document.getElementById("predictForm");
+    const submitBtn = document.getElementById("submitBtn");
+    const resultBox = document.getElementById("resultBox");
+    const priceValue = document.getElementById("priceValue");
+    const priceSub = document.getElementById("priceSub");
+    const errorBox = document.getElementById("errorBox");
+
+    function formatLocationName(loc) {
+      return loc
+        .split(" ")
+        .map((w) => (w ? w[0].toUpperCase() + w.slice(1) : ""))
+        .join(" ");
+    }
+
+    function showError(message) {
+      errorBox.textContent = message;
+      errorBox.classList.add("visible");
+      resultBox.classList.remove("visible");
+    }
+
+    function clearError() {
+      errorBox.textContent = "";
+      errorBox.classList.remove("visible");
+    }
+
+    async function loadLocations() {
+      try {
+        const res = await fetch("/get_location_names");
+        const data = await res.json();
+        const locations = data.locations || [];
+
+        locationSelect.innerHTML = '<option value="" disabled selected>Choose a location</option>';
+        locations.forEach((loc) => {
+          const opt = document.createElement("option");
+          opt.value = loc;
+          opt.textContent = formatLocationName(loc);
+          locationSelect.appendChild(opt);
+        });
+
+        if (locations.length > 0) {
+          locationSelect.value = locations[0];
+        }
+      } catch (err) {
+        locationSelect.innerHTML = '<option value="" disabled selected>Failed to load locations</option>';
+        showError("Could not fetch location names. Make sure server.py is running.");
+      }
+    }
+
+    predictForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      clearError();
+
+      const totalSqft = document.getElementById("total_sqft").value;
+      const bhk = document.querySelector('input[name="bhk"]:checked')?.value;
+      const bath = document.querySelector('input[name="bath"]:checked')?.value;
+      const location = locationSelect.value;
+
+      if (!location) {
+        showError("Please select a location.");
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Calculating...";
+
+      try {
+        const formData = new URLSearchParams();
+        formData.append("total_sqft", totalSqft);
+        formData.append("bhk", bhk);
+        formData.append("bath", bath);
+        formData.append("location", location);
+
+        const res = await fetch("/predict_home_price", {
+          method: "POST",
+          headers: { "Content-Type": "application/x-www-form-urlencoded" },
+          body: formData.toString(),
+        });
+
+        const data = await res.json();
+
+        if (!res.ok) {
+          showError(data.error || "Prediction failed.");
+          return;
+        }
+
+        const price = Number(data.estimated_price);
+        const unit = data.unit || "Lakhs";
+        priceValue.textContent = `₹ ${price.toFixed(2)} ${unit}`;
+
+        const crores = price >= 100 ? ` (~₹ ${(price / 100).toFixed(2)} Cr)` : "";
+        priceSub.textContent = `${totalSqft} sq.ft • ${bhk} BHK • ${bath} Bath in ${formatLocationName(location)}${crores}`;
+        resultBox.classList.add("visible");
+      } catch (err) {
+        showError("Network error while contacting the prediction server.");
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Estimate Price";
+      }
+    });
+
+    window.addEventListener("DOMContentLoaded", loadLocations);
+  </script>
+</body>
+</html>
